@@ -16,6 +16,7 @@ import { getPosterUrl } from '@utils/imageHelper';
 import { formatRating } from '@utils/formatters';
 import i18n from '@i18n/index';
 import type { Movie } from '@type/index';
+import { useAppSelector } from '@store/hooks';
 
 interface SearchScreenProps {
     navigation: any;
@@ -24,6 +25,7 @@ interface SearchScreenProps {
 const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
+    const currentLanguage = useAppSelector((state) => state.language.currentLanguage);
 
     const { data, isLoading, isFetching } = useSearchMoviesQuery(
         { query: debouncedQuery, page: 1 },
@@ -70,7 +72,7 @@ const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
     );
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} key={currentLanguage}>
             <View style={styles.header}>
                 <Text style={styles.title}>{i18n.t('search.title')}</Text>
             </View>

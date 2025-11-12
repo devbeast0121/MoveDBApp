@@ -14,6 +14,8 @@ import { getPosterUrl } from '@utils/imageHelper';
 import { formatRating } from '@utils/formatters';
 import i18n from '@i18n/index';
 import type { Movie } from '@type/index';
+import { useAppSelector } from '@store/hooks';
+import LanguageSelector from '@components/LanguageSelector';
 
 interface HomeScreenProps {
     navigation: any;
@@ -21,6 +23,7 @@ interface HomeScreenProps {
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     const { data, isLoading, error } = useGetPopularMoviesQuery(1);
+    const currentLanguage = useAppSelector((state) => state.language.currentLanguage);
 
     const renderMovieCard = ({ item }: { item: Movie }) => (
         <TouchableOpacity
@@ -60,10 +63,10 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} key={currentLanguage}>
             <View style={styles.header}>
                 <Text style={styles.greeting}>{i18n.t('home.welcomeBack')}</Text>
-                <Text style={styles.username}>Dianne Russell.</Text>
+                <LanguageSelector />
             </View>
 
             <View style={styles.section}>
@@ -97,6 +100,9 @@ const styles = StyleSheet.create({
         backgroundColor: '#000',
     },
     header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         paddingHorizontal: 20,
         paddingTop: 20,
         paddingBottom: 10,
@@ -104,12 +110,6 @@ const styles = StyleSheet.create({
     greeting: {
         fontSize: 14,
         color: '#9CA3AF',
-    },
-    username: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#FFF',
-        marginTop: 4,
     },
     section: {
         flexDirection: 'row',

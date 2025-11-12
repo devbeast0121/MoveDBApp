@@ -24,6 +24,7 @@ interface MovieDetailsScreenProps {
 const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigation }) => {
     const { movieId } = route.params;
     const { data: movie, isLoading, error } = useGetMovieDetailsQuery(movieId);
+    const currentLanguage = useAppSelector((state) => state.language.currentLanguage);
     const dispatch = useAppDispatch();
     const favorites = useAppSelector((state) => state.favorites.favorites);
 
@@ -41,7 +42,7 @@ const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigati
 
     if (isLoading) {
         return (
-            <View style={styles.centerContainer}>
+            <View style={styles.centerContainer} key={currentLanguage}>
                 <ActivityIndicator size="large" color="#3B82F6" />
             </View>
         );
@@ -106,7 +107,7 @@ const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigati
                         onPress={handleToggleFavorite}
                     >
                         <Text style={styles.watchlistButtonText}>
-                            {isFavorite ? '✓ In Watchlist' : i18n.t('details.addToWatchlist')}
+                            {isFavorite ? i18n.t('details.inWatchlist') : i18n.t('details.addToWatchlist')}
                         </Text>
                     </TouchableOpacity>
 
