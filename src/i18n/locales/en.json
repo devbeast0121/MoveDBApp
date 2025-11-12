@@ -1,0 +1,31 @@
+{
+    "auth": {
+        "login": "Login",
+        "username": "Username",
+        "password": "Password",
+        "welcome": "Welcome Back"
+    },
+    "home": {
+        "welcomeBack": "Welcome Back",
+        "topMoviePicks": "Top Movie Picks",
+        "upcomingMovies": "Upcoming Movies",
+        "seeAll": "See All"
+    },
+    "search": {
+        "title": "Search",
+        "placeholder": "Search...",
+        "previousSearch": "Previous Search"
+    },
+    "details": {
+        "addToWatchlist": "Add To Watchlist",
+        "overallRating": "Overall Rating",
+        "yourRating": "Your Rating",
+        "cast": "Cast",
+        "writer": "Writer",
+        "director": "Director"
+    },
+    "common": {
+        "loading": "Loading...",
+        "error": "Error occurred"
+    }
+}

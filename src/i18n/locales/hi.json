@@ -1,0 +1,31 @@
+{
+    "auth": {
+        "login": "लॉगिन",
+        "username": "उपयोगकर्ता नाम",
+        "password": "पासवर्ड",
+        "welcome": "वापसी पर स्वागत है"
+    },
+    "home": {
+        "welcomeBack": "वापसी पर स्वागत है",
+        "topMoviePicks": "शीर्ष फिल्म चयन",
+        "upcomingMovies": "आगामी फिल्में",
+        "seeAll": "सभी देखें"
+    },
+    "search": {
+        "title": "खोजें",
+        "placeholder": "खोजें...",
+        "previousSearch": "पिछली खोज"
+    },
+    "details": {
+        "addToWatchlist": "देखने की सूची में जोड़ें",
+        "overallRating": "समग्र रेटिंग",
+        "yourRating": "आपकी रेटिंग",
+        "cast": "कलाकार",
+        "writer": "लेखक",
+        "director": "निर्देशक"
+    },
+    "common": {
+        "loading": "लोड हो रहा है...",
+        "error": "त्रुटि हुई"
+    }
+}
