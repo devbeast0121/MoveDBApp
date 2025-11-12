@@ -1,97 +1,136 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Movie Database App - React Native Technical Test
 
-# Getting Started
+## 📋 Requirements Compliance
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+### ✅ Implemented
+- Bare React Native (not Expo)
+- TypeScript throughout
+- Redux Toolkit for state management
+- RTK Query (createApi) for API calls
+- i18n-js for localization (English & Hindi)
+- react-native-config for environment variables
+- babel-plugin-module-resolver for import paths
+- User login with TMDB authentication
+- Display popular movies with title, poster, rating
+- Search functionality
+- Movie details screen (overview, rating, release date, genres, cast, director, writer)
+- Add/remove favorites (watchlist)
+- Clean folder structure
 
-## Step 1: Start Metro
+### ⚠️ Native Base NOT Used
+**Reason:** Native Base v3.x has critical compatibility issues with React Native 0.76+ (BackHandler.removeEventListener crash). Replaced with pure React Native components for better stability and performance.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 🚀 Setup Instructions
 
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+### 1. Install Dependencies
+```bash
+npm install
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+### 2. Configure Environment Variables
+Create `.env` file in root:
+```env
+TMDB_API_KEY=your_tmdb_bearer_token
+TMDB_BASE_URL=https://api.themoviedb.org/3
+TMDB_IMAGE_BASE_URL=https://image.tmdb.org/t/p
 ```
 
-### iOS
+Get your Bearer Token: https://www.themoviedb.org/settings/api (API Read Access Token)
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+### 3. iOS Setup (macOS only)
+```bash
+cd ios && pod install && cd ..
 ```
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
+### 4. Run the App
+**Android:**
+```bash
+npx react-native run-android
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+**iOS:**
+```bash
+npx react-native run-ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## 📁 Project Structure
+```
+src/
+├── components/       # Reusable components (Toast, LanguageSelector)
+├── screens/         # LoginScreen, HomeScreen, SearchScreen, MovieDetailsScreen
+├── navigation/      # AppNavigator
+├── store/          # Redux store, slices, API
+├── utils/          # Helper functions
+├── constants/      # App constants
+├── types/          # TypeScript types
+└── i18n/           # Localization files (en.json, hi.json)
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🎯 Features
 
-## Step 3: Modify your app
+**Authentication**
+- TMDB login with username/password
+- Session management
 
-Now that you have successfully run the app, let's make changes!
+**Home Screen**
+- Popular movies grid (3 columns)
+- Movie cards with poster, title, rating, year
+- Language toggle (EN/HI)
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+**Search Screen**
+- Search movies by name
+- Debounced search input
+- Results with poster, title, year, rating, overview
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+**Movie Details**
+- Backdrop and poster images
+- Title, tagline, genres, runtime, release date
+- Overall rating and vote count
+- Add to watchlist button
+- Cast list (horizontal scroll)
+- Director and writer information
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+**Additional Features**
+- Local favorites stored in Redux
+- Multi-language support (instant switching)
+- Loading states and error handling
+- Custom toast notifications
 
-## Congratulations! :tada:
+## 🔧 Technical Implementation
 
-You've successfully run and modified your React Native App. :partying_face:
+**State Management**
+- Redux Toolkit with 3 slices: auth, favorites, language
+- RTK Query for all API calls with automatic caching
 
-### Now what?
+**Navigation**
+- React Navigation (Stack + Bottom Tabs)
+- Protected routes (login required)
+- Icons: react-native-vector-icons
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+**Localization**
+- i18n-js with English and Hindi
+- Dynamic language switching
 
-# Troubleshooting
+**API Integration**
+- TMDB API with Bearer token authentication
+- Endpoints: token/new, validate_with_login, session/new, movie/popular, movie/{id}, movie/{id}/credits, search/movie
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+**Module Aliases**
+- `@components`, `@screens`, `@navigation`, `@store`, `@utils`, `@constants`, `@types`, `@i18n`
 
-# Learn More
+## 🐛 Troubleshooting
 
-To learn more about React Native, take a look at the following resources:
+**Clean build:**
+```bash
+cd android && ./gradlew clean && cd ..
+npx react-native run-android
+```
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+**Reset cache:**
+```bash
+npx react-native start --reset-cache
+```
+
+**Environment not loading:**
+- Ensure `.env` exists in root
+- Rebuild app after changing `.env`
