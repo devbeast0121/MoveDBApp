@@ -2,13 +2,13 @@ import React from 'react';
 import { NativeBaseProvider } from 'native-base';
 import { Provider } from 'react-redux';
 import { store } from './src/store';
-import LoginScreen from './src/screens/LoginScreen';
+import AppNavigator from './src/navigation/AppNavigator';
 
 const App = () => {
   return (
     <Provider store={store}>
       <NativeBaseProvider>
-        <LoginScreen />
+        <AppNavigator />
       </NativeBaseProvider>
     </Provider>
   );
