@@ -2,15 +2,13 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { useAppSelector } from '@store/hooks';
 
 import LoginScreen from '@screen/LoginScreen';
 import HomeScreen from '@screen/HomeScreen';
 import SearchScreen from '@screen/SearchScreen';
 import MovieDetailsScreen from '@screen/MovieDetailsScreen';
-import {
-    Text,
-} from 'react-native';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -23,6 +21,8 @@ const HomeTabs = () => {
                 tabBarStyle: {
                     backgroundColor: '#1F2937',
                     borderTopWidth: 0,
+                    height: 60,
+                    paddingBottom: 8,
                 },
                 tabBarActiveTintColor: '#3B82F6',
                 tabBarInactiveTintColor: '#9CA3AF',
@@ -32,14 +32,18 @@ const HomeTabs = () => {
                 name="Home"
                 component={HomeScreen}
                 options={{
-                    tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🏠</Text>,
+                    tabBarIcon: ({ color, size }) => (
+                        <Icon name="home" size={size} color={color} />
+                    ),
                 }}
             />
             <Tab.Screen
                 name="Search"
                 component={SearchScreen}
                 options={{
-                    tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🔍</Text>,
+                    tabBarIcon: ({ color, size }) => (
+                        <Icon name="search" size={size} color={color} />
+                    ),
                 }}
             />
         </Tab.Navigator>
