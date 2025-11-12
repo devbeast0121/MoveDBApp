@@ -5,11 +5,9 @@ import {
     TouchableOpacity,
     Text,
     StyleSheet,
+    Alert,
 } from 'react-native';
-import {
-    SafeAreaView,
-} from 'react-native-safe-area-context';
-import { useToast } from 'native-base';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch } from '@store/hooks';
 import { setRequestToken, setSession } from '@store/slices/authSlice';
 import {
@@ -23,7 +21,6 @@ const LoginScreen = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const dispatch = useAppDispatch();
-    const toast = useToast();
 
     const [createRequestToken] = useCreateRequestTokenMutation();
     const [validateWithLogin] = useValidateWithLoginMutation();
@@ -46,15 +43,9 @@ const LoginScreen = () => {
 
             dispatch(setSession(sessionResponse.session_id));
 
-            toast.show({
-                description: 'Login successful!',
-                placement: 'top',
-            });
+            Alert.alert('Success', 'Login successful!');
         } catch (error) {
-            toast.show({
-                description: 'Login failed. Please check your credentials.',
-                placement: 'top',
-            });
+            Alert.alert('Error', 'Login failed. Please check your credentials.');
         }
     };
 

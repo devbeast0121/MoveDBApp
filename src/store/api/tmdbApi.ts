@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { API_CONFIG } from '@constants/index';
+import Config from 'react-native-config';
 import type { Movie, MovieDetails, AuthResponse, SessionResponse } from '@type/index';
 
 interface PopularMoviesResponse {
@@ -19,9 +19,12 @@ interface SearchMoviesResponse {
 export const tmdbApi = createApi({
     reducerPath: 'tmdbApi',
     baseQuery: fetchBaseQuery({
-        baseUrl: API_CONFIG.BASE_URL,
+        baseUrl: Config.TMDB_BASE_URL || 'https://api.themoviedb.org/3',
         prepareHeaders: (headers) => {
-            headers.set('Authorization', `Bearer ${API_CONFIG.API_KEY}`);
+            const token = Config.TMDB_API_KEY;
+            if (token) {
+                headers.set('Authorization', `Bearer ${token}`);
+            }
             headers.set('Content-Type', 'application/json');
             return headers;
         },
@@ -34,13 +37,10 @@ export const tmdbApi = createApi({
             query: (movieId) => `/movie/${movieId}`,
         }),
         searchMovies: builder.query<SearchMoviesResponse, { query: string; page: number }>({
-            query: ({ query, page = 1 }) => `/search/movie?query=${query}&page=${page}`,
+            query: ({ query, page = 1 }) => `/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
         }),
         createRequestToken: builder.mutation<AuthResponse, void>({
-            query: () => ({
-                url: '/authentication/token/new',
-                method: 'GET',
-            }),
+            query: () => '/authentication/token/new',
         }),
         validateWithLogin: builder.mutation<AuthResponse, { username: string; password: string; request_token: string }>({
             query: (credentials) => ({
