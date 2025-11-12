@@ -5,7 +5,7 @@ import {
     TouchableOpacity,
     Text,
     StyleSheet,
-    Alert,
+    ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch } from '@store/hooks';
@@ -16,10 +16,13 @@ import {
     useCreateSessionMutation,
 } from '@store/api/tmdbApi';
 import i18n from '@i18n/index';
+import Toast from '@components/Toast';
 
 const LoginScreen = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const dispatch = useAppDispatch();
 
     const [createRequestToken] = useCreateRequestTokenMutation();
@@ -27,6 +30,7 @@ const LoginScreen = () => {
     const [createSession] = useCreateSessionMutation();
 
     const handleLogin = async () => {
+        setIsLoading(true);
         try {
             const tokenResponse = await createRequestToken().unwrap();
             dispatch(setRequestToken(tokenResponse.request_token));
@@ -43,14 +47,27 @@ const LoginScreen = () => {
 
             dispatch(setSession(sessionResponse.session_id));
 
-            Alert.alert('Success', 'Login successful!');
+            setToast({ message: 'Login successful!', type: 'success' });
+
+            setTimeout(() => {
+                dispatch(setSession(sessionResponse.session_id));
+            }, 1300);
         } catch (error) {
-            Alert.alert('Error', 'Login failed. Please check your credentials.');
+            setToast({ message: 'Login failed. Check credentials.', type: 'error' });
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
         <SafeAreaView style={styles.container}>
+            {toast && (
+                <Toast
+                    message={toast.message}
+                    type={toast.type}
+                    onHide={() => setToast(null)}
+                />
+            )}
             <View style={styles.content}>
                 <Text style={styles.title}>{i18n.t('auth.welcome')}</Text>
 
@@ -61,6 +78,7 @@ const LoginScreen = () => {
                     value={username}
                     onChangeText={setUsername}
                     autoCapitalize="none"
+                    editable={!isLoading}
                 />
 
                 <TextInput
@@ -71,10 +89,19 @@ const LoginScreen = () => {
                     onChangeText={setPassword}
                     secureTextEntry
                     autoCapitalize="none"
+                    editable={!isLoading}
                 />
 
-                <TouchableOpacity style={styles.button} onPress={handleLogin}>
-                    <Text style={styles.buttonText}>{i18n.t('auth.login')}</Text>
+                <TouchableOpacity
+                    style={[styles.button, isLoading && styles.buttonDisabled]}
+                    onPress={handleLogin}
+                    disabled={isLoading}
+                >
+                    {isLoading ? (
+                        <ActivityIndicator color="#FFF" />
+                    ) : (
+                        <Text style={styles.buttonText}>{i18n.t('auth.login')}</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
@@ -113,6 +140,10 @@ const styles = StyleSheet.create({
         padding: 16,
         alignItems: 'center',
         marginTop: 8,
+    },
+    buttonDisabled: {
+        backgroundColor: '#1E40AF',
+        opacity: 0.7,
     },
     buttonText: {
         color: '#FFF',

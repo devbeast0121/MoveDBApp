@@ -178,6 +178,9 @@ const styles = StyleSheet.create({
     backButtonText: {
         color: '#FFF',
         fontSize: 24,
+        lineHeight: 24,
+        textAlign: 'center',
+        marginTop: -10,
     },
     posterContainer: {
         position: 'absolute',
