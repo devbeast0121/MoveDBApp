@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import Config from 'react-native-config';
-import type { Movie, MovieDetails, AuthResponse, SessionResponse } from '@type/index';
+import type { Movie, MovieDetails, Credits, AuthResponse, SessionResponse } from '@type/index';
+
+const TMDB_API_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI1OTdiNTIxMjM3M2FlYjZiZjNmMDEzMjg4OTllZGUwYSIsIm5iZiI6MTc2Mjg1MjI4Mi41NjA5OTk5LCJzdWIiOiI2OTEyZmRiYWM5MWZjMDUzYWRkZDI4MDAiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.UzSYOH93UwJidexeps9BmdyJUEwy366Ub9z9v6e1--s';
 
 interface PopularMoviesResponse {
     page: number;
@@ -19,12 +20,9 @@ interface SearchMoviesResponse {
 export const tmdbApi = createApi({
     reducerPath: 'tmdbApi',
     baseQuery: fetchBaseQuery({
-        baseUrl: Config.TMDB_BASE_URL || 'https://api.themoviedb.org/3',
+        baseUrl: 'https://api.themoviedb.org/3',
         prepareHeaders: (headers) => {
-            const token = Config.TMDB_API_KEY;
-            if (token) {
-                headers.set('Authorization', `Bearer ${token}`);
-            }
+            headers.set('Authorization', `Bearer ${TMDB_API_TOKEN}`);
             headers.set('Content-Type', 'application/json');
             return headers;
         },
@@ -35,6 +33,9 @@ export const tmdbApi = createApi({
         }),
         getMovieDetails: builder.query<MovieDetails, number>({
             query: (movieId) => `/movie/${movieId}`,
+        }),
+        getMovieCredits: builder.query<Credits, number>({
+            query: (movieId) => `/movie/${movieId}/credits`,
         }),
         searchMovies: builder.query<SearchMoviesResponse, { query: string; page: number }>({
             query: ({ query, page = 1 }) => `/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
@@ -62,6 +63,7 @@ export const tmdbApi = createApi({
 export const {
     useGetPopularMoviesQuery,
     useGetMovieDetailsQuery,
+    useGetMovieCreditsQuery,
     useSearchMoviesQuery,
     useCreateRequestTokenMutation,
     useValidateWithLoginMutation,

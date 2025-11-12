@@ -7,14 +7,16 @@ import {
     TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
+    FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useGetMovieDetailsQuery } from '@store/api/tmdbApi';
+import { useGetMovieDetailsQuery, useGetMovieCreditsQuery } from '@store/api/tmdbApi';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { addFavorite, removeFavorite } from '@store/slices/favoritesSlice';
 import { getBackdropUrl, getPosterUrl } from '@utils/imageHelper';
 import { formatDate, formatRating, formatRuntime } from '@utils/formatters';
 import i18n from '@i18n/index';
+import type { Cast } from '@type/index';
 
 interface MovieDetailsScreenProps {
     route: any;
@@ -24,9 +26,10 @@ interface MovieDetailsScreenProps {
 const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigation }) => {
     const { movieId } = route.params;
     const { data: movie, isLoading, error } = useGetMovieDetailsQuery(movieId);
-    const currentLanguage = useAppSelector((state) => state.language.currentLanguage);
+    const { data: credits } = useGetMovieCreditsQuery(movieId);
     const dispatch = useAppDispatch();
     const favorites = useAppSelector((state) => state.favorites.favorites);
+    const currentLanguage = useAppSelector((state) => state.language.currentLanguage);
 
     const isFavorite = favorites.some((fav) => fav.id === movieId);
 
@@ -40,9 +43,23 @@ const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigati
         }
     };
 
+    const director = credits?.crew.find((person) => person.job === 'Director');
+    const writers = credits?.crew.filter((person) => person.job === 'Writer' || person.job === 'Screenplay').slice(0, 2);
+
+    const renderCastItem = ({ item }: { item: Cast }) => (
+        <View style={styles.castItem}>
+            <Image
+                source={{ uri: item.profile_path ? `https://image.tmdb.org/t/p/w185${item.profile_path}` : 'https://via.placeholder.com/185x278?text=No+Image' }}
+                style={styles.castImage}
+            />
+            <Text style={styles.castName} numberOfLines={1}>{item.name}</Text>
+            <Text style={styles.castCharacter} numberOfLines={1}>{item.character}</Text>
+        </View>
+    );
+
     if (isLoading) {
         return (
-            <View style={styles.centerContainer} key={currentLanguage}>
+            <View style={styles.centerContainer}>
                 <ActivityIndicator size="large" color="#3B82F6" />
             </View>
         );
@@ -57,7 +74,7 @@ const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigati
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} key={currentLanguage}>
             <ScrollView>
                 <View style={styles.backdropContainer}>
                     <Image
@@ -129,6 +146,38 @@ const MovieDetailsScreen: React.FC<MovieDetailsScreenProps> = ({ route, navigati
 
                     <Text style={styles.sectionTitle}>Overview</Text>
                     <Text style={styles.overview}>{movie.overview}</Text>
+
+                    {/* Cast Section */}
+                    {credits && credits.cast.length > 0 && (
+                        <>
+                            <View style={styles.sectionHeader}>
+                                <Text style={styles.sectionTitle}>{i18n.t('details.cast')}</Text>
+                            </View>
+                            <FlatList
+                                data={credits.cast.slice(0, 10)}
+                                renderItem={renderCastItem}
+                                keyExtractor={(item) => item.id.toString()}
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.castList}
+                            />
+                        </>
+                    )}
+
+                    {/* Director & Writer */}
+                    {director && (
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>{i18n.t('details.director')}</Text>
+                            <Text style={styles.infoValue}>{director.name}</Text>
+                        </View>
+                    )}
+
+                    {writers && writers.length > 0 && (
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>{i18n.t('details.writer')}</Text>
+                            <Text style={styles.infoValue}>{writers.map(w => w.name).join(', ')}</Text>
+                        </View>
+                    )}
 
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Status</Text>
@@ -286,6 +335,12 @@ const styles = StyleSheet.create({
         fontSize: 12,
         marginTop: 4,
     },
+    sectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
     sectionTitle: {
         color: '#FFF',
         fontSize: 18,
@@ -297,6 +352,30 @@ const styles = StyleSheet.create({
         fontSize: 14,
         lineHeight: 22,
         marginBottom: 24,
+    },
+    castList: {
+        paddingBottom: 24,
+    },
+    castItem: {
+        width: 100,
+        marginRight: 12,
+    },
+    castImage: {
+        width: 100,
+        height: 150,
+        borderRadius: 8,
+        backgroundColor: '#1F2937',
+        marginBottom: 8,
+    },
+    castName: {
+        color: '#FFF',
+        fontSize: 13,
+        fontWeight: '600',
+        marginBottom: 2,
+    },
+    castCharacter: {
+        color: '#9CA3AF',
+        fontSize: 12,
     },
     infoRow: {
         flexDirection: 'row',
@@ -313,6 +392,8 @@ const styles = StyleSheet.create({
         color: '#FFF',
         fontSize: 14,
         fontWeight: '500',
+        flex: 1,
+        textAlign: 'right',
     },
     errorText: {
         color: '#EF4444',
