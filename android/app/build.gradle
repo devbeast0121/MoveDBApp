@@ -95,6 +95,14 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (project.hasProperty('my-release-key.keystore')) {
+                storeFile file(my-release-key.keystore)
+                storePassword 123
+                keyAlias my-key-alias
+                keyPassword 123
+            }
+        }
     }
     buildTypes {
         debug {
